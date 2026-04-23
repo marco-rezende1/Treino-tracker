@@ -1,65 +1,134 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { WorkoutLog, WorkoutTemplate } from '@/types';
+import { getLogs, getLogsByDateRange, getTemplates } from '@/lib/storage';
+import { formatDate } from '@/lib/utils';
+
+export default function HomePage() {
+  const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
+  const [lastLog, setLastLog] = useState<WorkoutLog | null>(null);
+  const [weekLogs, setWeekLogs] = useState<WorkoutLog[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setTemplates(getTemplates());
+    const all = getLogs();
+    setLastLog(all.length > 0 ? all[all.length - 1] : null);
+    setWeekLogs(getLogsByDateRange(7));
+    setLoaded(true);
+  }, []);
+
+  if (!loaded) return null;
+
+  const weekVolume = weekLogs.reduce((sum, l) => sum + l.totalVolume, 0);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Olá 💪</h1>
+        <p className="text-muted text-sm">
+          {new Date().toLocaleDateString('pt-BR', {
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long',
+          })}
+        </p>
+      </div>
+
+      {templates.length === 0 ? (
+        <div className="bg-card border border-border rounded-xl p-6 text-center">
+          <p className="text-muted mb-4">
+            Você ainda não tem nenhum template de treino.
+          </p>
+          <Link
+            href="/templates"
+            className="inline-block px-6 py-3 bg-primary hover:bg-primary-hover rounded-xl text-white font-semibold transition-colors"
+          >
+            Criar primeiro template
+          </Link>
+        </div>
+      ) : (
+        <Link
+          href="/treino"
+          className="block bg-primary hover:bg-primary-hover rounded-xl p-5 mb-6 transition-colors"
+        >
+          <p className="text-white/80 text-sm">Pronto para treinar?</p>
+          <p className="text-white text-xl font-bold">Começar treino →</p>
+        </Link>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        <div className="bg-card border border-border rounded-xl p-4">
+          <p className="text-xs text-muted mb-1">Treinos (7d)</p>
+          <p className="text-2xl font-bold">{weekLogs.length}</p>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-4">
+          <p className="text-xs text-muted mb-1">Volume (7d)</p>
+          <p className="text-2xl font-bold">
+            {weekVolume.toLocaleString('pt-BR')}
+            <span className="text-xs text-muted ml-1">kg</span>
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+
+      {lastLog && (
+        <div className="mb-6">
+          <h2 className="text-sm font-semibold text-muted mb-2">Último treino</h2>
+          <Link
+            href={`/historico/${lastLog.id}`}
+            className="block bg-card border border-border rounded-xl p-4 hover:bg-card-hover transition-colors"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-lg bg-primary/20 text-primary font-bold flex items-center justify-center text-lg">
+                  {lastLog.templateLabel}
+                </span>
+                <div>
+                  <p className="font-semibold">{formatDate(lastLog.date)}</p>
+                  <p className="text-xs text-muted">
+                    {lastLog.exercises.length} exercício
+                    {lastLog.exercises.length !== 1 ? 's' : ''}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-muted">Volume</p>
+                <p className="font-semibold text-primary">
+                  {lastLog.totalVolume.toLocaleString('pt-BR')}
+                  <span className="text-xs ml-1">kg</span>
+                </p>
+              </div>
+            </div>
+            {lastLog.comments && (
+              <p className="text-sm text-muted mt-2 pt-2 border-t border-border italic">
+                &ldquo;{lastLog.comments}&rdquo;
+              </p>
+            )}
+          </Link>
         </div>
-      </main>
+      )}
+
+      {templates.length > 0 && (
+        <div>
+          <h2 className="text-sm font-semibold text-muted mb-2">Seus templates</h2>
+          <div className="flex flex-wrap gap-2">
+            {templates.map(t => (
+              <Link
+                key={t.label}
+                href={`/treino/${t.label}`}
+                className="flex items-center gap-2 bg-card hover:bg-card-hover border border-border rounded-lg px-3 py-2 transition-colors"
+              >
+                <span className="w-7 h-7 rounded-md bg-primary/20 text-primary font-bold flex items-center justify-center text-sm">
+                  {t.label}
+                </span>
+                <span className="text-sm">{t.name || `Treino ${t.label}`}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Treino Tracker
 
-## Getting Started
+App pessoal para registrar treinos de musculação e acompanhar a progressão.
+Mobile-first, todos os dados ficam no `localStorage` do navegador.
 
-First, run the development server:
+## Rodar localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre em `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Para acessar do celular na mesma Wi-Fi:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx next dev -H 0.0.0.0
+```
 
-## Learn More
+E no celular, abrir `http://<IP-do-PC>:3000`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy na Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Criar um repositório no GitHub e dar push:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   git add .
+   git commit -m "Initial version"
+   git remote add origin git@github.com:<seu-usuario>/treino-tracker.git
+   git push -u origin main
+   ```
 
-## Deploy on Vercel
+2. Entrar em [vercel.com](https://vercel.com) (login com GitHub).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Add New Project** → importar o repositório → **Deploy**. Nenhuma configuração extra é necessária, a Vercel detecta Next.js automaticamente.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. No celular, abrir a URL que a Vercel gerou (algo como `treino-tracker-xxx.vercel.app`) e:
+
+   - **Android (Chrome):** menu → *Adicionar à tela inicial*
+   - **iOS (Safari):** botão compartilhar → *Adicionar à Tela de Início*
+
+   O ícone fica como um app nativo, abre em tela cheia sem barra do navegador.
+
+## Backup dos dados
+
+Como tudo fica no `localStorage`, trocar de navegador ou dispositivo = perder histórico.
+Use o botão **Exportar** no final da aba Progresso para baixar um JSON e **Importar** em outro dispositivo.
+
+## Stack
+
+- Next.js 16 (App Router) · React 19 · TypeScript
+- Tailwind CSS v4
+- Chart.js · react-chartjs-2
+- Sem backend, sem auth — pure client-side
